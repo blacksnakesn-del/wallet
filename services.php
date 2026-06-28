@@ -1,49 +1,47 @@
 
 <?php
 
-require 'repository.php';
-require 'validator.php';
-
-
+require_once 'repository.php';
+require_once 'validator.php';
 
 function créerWallet($name, $phone, $solde, $code) {
-
-    if(!validateWalletData($name, $phone, $solde, $code)) {
-        return "Erreur: Donnée Invalides! Reesayer.";
+    if (!validateWalletData($name, $phone, $solde, $code)) {
+        return "Erreur: Données invalides! Réessayez.";
     }
 
-    if(!trouverWalletPhone($phone) !== null) {
-        return "Erreur: Ce numéro est dejas utiliser!";
+    if (trouverWalletPhone($phone) !== null) {
+        return "Erreur: Ce numéro est déjà utilisé!";
     }
 
-    if(!retrouverWalletCode($code) !== null) {
-        return "Erreur: Ce code exist dejas!";
+    if (retrouverWalletCode($code) !== null) {
+        return "Erreur: Ce code existe déjà!";
     }
 
     addWallet($name, $phone, $solde, $code);
-    return "Wallet créer avec success!";
-
+    return "Wallet créé avec succès!";
 }
 
 function faireDepot($phone, $amount) {
-
-    if(!validatePositiveAmount($amount)) {
+    if (!validatePositiveAmount($amount)) {
         return "Erreur: Montant invalide!";
     }
+
     $wallet = trouverWalletPhone($phone);
-    if($wallet === null) {
+    if ($wallet === null) {
         return "Erreur: Wallet introuvable!";
     }
 
-    updateBalance($phone, $wallet['solde'], + $amount);
-    addTransaction($phone, "Dépot: ", $amount, 0);
-    return "Dépot effectuer!";
+    $newBalance = $wallet['solde'] + $amount;
+    updateBalance($phone, $newBalance);
+    addTransaction($phone, "Dépôt", $amount, 0);
+    return "Dépôt effectué!";
 }
 
- function withdraw($phone, $amount) {
+function withdraw($phone, $amount) {
     if (!validatePositiveAmount($amount)) {
         return "Erreur : montant invalide.";
     }
+
     $wallet = findWalletByPhone($phone);
     if ($wallet === null) {
         return "Erreur : wallet introuvable.";
@@ -52,11 +50,11 @@ function faireDepot($phone, $amount) {
     $fees = calculateFees($amount);
     $total = $amount + $fees;
 
-    if ($wallet['balance'] < $total) {
+    if ($wallet['solde'] < $total) {
         return "Erreur : solde insuffisant.";
     }
 
-    updateBalance($phone, $wallet['balance'] - $total);
+    updateBalance($phone, $wallet['solde'] - $total);
     addTransaction($phone, "Retrait", $amount, $fees);
     return "Retrait effectué avec frais de $fees CFA.";
 }
@@ -70,10 +68,14 @@ function calculateFees($amount) {
 
 function listTransactions() {
     $transactions = getTransactions();
+    if (empty($transactions)) {
+        echo "Aucune transaction enregistrée.\n";
+        return;
+    }
+
     foreach ($transactions as $t) {
         echo "{$t['phone']} - {$t['type']} : {$t['amount']} CFA (Frais: {$t['fees']} CFA)\n";
     }
 }
-
 
 ?>

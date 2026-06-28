@@ -1,8 +1,8 @@
 
 
 <?php
-require 'services.php';
-require 'validator.php';
+require_once 'services.php';
+require_once 'validator.php';
 
 function handleMenuChoice($choix) {
     switch ($choix) {

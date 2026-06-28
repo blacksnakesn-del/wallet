@@ -1,7 +1,7 @@
 
 
 <?php
-require 'controler.php';
+require_once 'controler.php';
 
 do {
     echo "\n** Menu Distributeur **\n";
