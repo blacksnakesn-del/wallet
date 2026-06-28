@@ -5,8 +5,17 @@ require_once 'repository.php';
 require_once 'validator.php';
 
 function créerWallet($name, $phone, $solde, $code) {
-    if (!validateWalletData($name, $phone, $solde, $code)) {
-        return "Erreur: Données invalides! Réessayez.";
+    if (!validateName($name)) {
+        return "Erreur: Le nom doit avoir au moins 2 caractères!";
+    }
+    if (!validatePhoneNumber($phone)) {
+        return "Erreur: Numéro de téléphone invalide (9-13 chiffres)!";
+    }
+    if (!is_numeric($solde) || $solde < 0) {
+        return "Erreur: Le solde initial doit être un nombre positif!";
+    }
+    if (!validatePin($code)) {
+        return "Erreur: Le code PIN doit avoir 3-10 caractères!";
     }
 
     if (trouverWalletPhone($phone) !== null) {
@@ -22,8 +31,11 @@ function créerWallet($name, $phone, $solde, $code) {
 }
 
 function faireDepot($phone, $amount) {
+    if (!validatePhoneNumber($phone)) {
+        return "Erreur: Numéro de téléphone invalide!";
+    }
     if (!validatePositiveAmount($amount)) {
-        return "Erreur: Montant invalide!";
+        return "Erreur: Montant invalide (doit être > 0)!";
     }
 
     $wallet = trouverWalletPhone($phone);
@@ -34,12 +46,15 @@ function faireDepot($phone, $amount) {
     $newBalance = $wallet['solde'] + $amount;
     updateBalance($phone, $newBalance);
     addTransaction($phone, "Dépôt", $amount, 0);
-    return "Dépôt effectué!";
+    return "Dépôt effectué! Montant: $amount CFA. Nouveau solde: $newBalance CFA.";
 }
 
-function withdraw($phone, $amount) {
+function withdraw($phone, $amount, $pin = null) {
+    if (!validatePhoneNumber($phone)) {
+        return "Erreur : numéro de téléphone invalide.";
+    }
     if (!validatePositiveAmount($amount)) {
-        return "Erreur : montant invalide.";
+        return "Erreur : montant invalide (doit être > 0).";
     }
 
     $wallet = findWalletByPhone($phone);
@@ -47,16 +62,24 @@ function withdraw($phone, $amount) {
         return "Erreur : wallet introuvable.";
     }
 
+    if ($pin === null) {
+        return "Erreur : PIN requis pour le retrait.";
+    }
+
+    if (!verifyPin($pin, $wallet['code'])) {
+        return "Erreur : code PIN incorrect!";
+    }
+
     $fees = calculateFees($amount);
     $total = $amount + $fees;
 
     if ($wallet['solde'] < $total) {
-        return "Erreur : solde insuffisant.";
+        return "Erreur : solde insuffisant. Disponible : " . $wallet['solde'] . " CFA, demandé : " . $total . " CFA.";
     }
 
     updateBalance($phone, $wallet['solde'] - $total);
     addTransaction($phone, "Retrait", $amount, $fees);
-    return "Retrait effectué avec frais de $fees CFA.";
+    return "Retrait effectué! Montant: $amount CFA, Frais: $fees CFA.";
 }
 
 function calculateFees($amount) {

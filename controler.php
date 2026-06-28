@@ -35,8 +35,10 @@ function handleMenuChoice($choix) {
             $phone = trim(fgets(STDIN));
             echo "Montant à retirer : ";
             $amount = (int)trim(fgets(STDIN));
+            echo "Code PIN : ";
+            $pin = trim(fgets(STDIN));
 
-            $result = withdraw($phone, $amount);
+            $result = withdraw($phone, $amount, $pin);
             echo $result . "\n";
             break;
 
