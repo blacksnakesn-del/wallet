@@ -1,71 +1,49 @@
-
 <?php
-
 $wallets = [];
 $transactions = [];
 
-function addWallet($name, $phone, $solde, $code) {
+function ajouterWallet($telephone, $nom, $solde, $codeSecret) {
     global $wallets;
     $wallets[] = [
-        'name' => $name,
-        'phone' => $phone,
+        'telephone' => $telephone,
+        'nom' => $nom,
         'solde' => $solde,
-        'code' => $code
+        'codeSecret' => $codeSecret
     ];
 }
 
-function trouverWalletPhone($phone) {
+function trouverWalletParTelephone($telephone) {
     global $wallets;
     foreach ($wallets as $wallet) {
-        if ($wallet['phone'] === $phone) {
+        if ($wallet['telephone'] === $telephone) {
             return $wallet;
         }
     }
     return null;
 }
 
-function retrouverWalletCode($code) {
-    global $wallets;
-    foreach ($wallets as $wallet) {
-        if ($wallet['code'] === $code) {
-            return $wallet;
-        }
-    }
-    return null;
-}
-
-function updateBalance($phone, $newSolde) {
+function miseAJourSolde($telephone, $nouveauSolde) {
     global $wallets;
     foreach ($wallets as &$wallet) {
-        if ($wallet['phone'] === $phone) {
-            $wallet['solde'] = $newSolde;
+        if ($wallet['telephone'] === $telephone) {
+            $wallet['solde'] = $nouveauSolde;
             break;
         }
     }
     unset($wallet);
 }
 
-function addTransaction($phone, $type, $amount, $fees) {
+function ajouterTransaction($telephone, $type, $montant, $frais) {
     global $transactions;
     $transactions[] = [
-        'phone' => $phone,
+        'telephone' => $telephone,
         'type' => $type,
-        'amount' => $amount,
-        'fees' => $fees
+        'montant' => $montant,
+        'frais' => $frais
     ];
 }
 
-function getsTransaction() {
+function getTransactions() {
     global $transactions;
     return $transactions;
 }
-
-function findWalletByPhone($phone) {
-    return trouverWalletPhone($phone);
-}
-
-function getTransactions() {
-    return getsTransaction();
-}
-
-?>
